@@ -7,6 +7,7 @@ export const routes = {
   forgotPassword: '/reset-password',
   studentFirstView: '/user/loan/',
   signup: '/signup',
+  signupWithToken: (token: string): string => `/signup?token=${token}`,
   loanRequest: (loanId: Id): string => `/user/loan/${loanId}/request`,
   completeProfile: (loanId: Id): string => `/user/loan/${loanId}/request/complete-profile`,
   signingContract: (loanId: Id): string => `/user/loan/${loanId}/request/signing-contract`,

@@ -76,7 +76,6 @@ export class SchoolLoansApi {
         totalAmountFinanced: Number(amount),
         selectedInstallments: Number(installments),
         eligibleInstallments: null,
-        commissioner: 'STUDENT',
         selectedDeferralDate: null,
         externalId,
         user: {

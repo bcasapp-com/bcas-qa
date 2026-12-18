@@ -1,5 +1,3 @@
-import { expect } from '@playwright/test'
-
 import { BasePage } from './base-page'
 import { appLabels } from '../data/app-labels'
 import { routes } from '../data/routes'
@@ -8,21 +6,10 @@ import { SLOW_PAGE_TIMEOUT } from '../utils/timeouts'
 
 import type { Locator } from '@playwright/test'
 
-const COPIED_TEXT_KEY = '__e2eCopiedText'
-
-// A string because the qa tsconfig has no DOM lib
-const CAPTURE_CLIPBOARD_WRITES = `navigator.clipboard.writeText = async (text) => {
-  window.${COPIED_TEXT_KEY} = text
-}`
-
 // Loan detail of the school dashboard, as the agent sees it
 export class LoanDetailPage extends BasePage {
   get shareSection(): Locator {
     return this.page.getByTestId('school-loan-detail-share-section')
-  }
-
-  get shareCopyButton(): Locator {
-    return this.page.getByTestId('school-loan-detail-share-copy-button')
   }
 
   get closeButton(): Locator {
@@ -109,19 +96,6 @@ export class LoanDetailPage extends BasePage {
     return loanId
   }
 
-  async captureClipboardWrites(): Promise<void> {
-    await this.page.addInitScript(CAPTURE_CLIPBOARD_WRITES)
-  }
-
-  async copyStudentLink(): Promise<string> {
-    await this.shareCopyButton.click()
-    await expect
-      .poll(() => this.readCopiedText(), { message: 'student link copied' })
-      .toContain(routes.signup)
-
-    return this.readCopiedText()
-  }
-
   async closeLoan(): Promise<void> {
     await this.closeButton.click()
     await this.closeConfirmButton.click()
@@ -138,9 +112,5 @@ export class LoanDetailPage extends BasePage {
   private async openEditFrom(editButton: Locator): Promise<void> {
     await editButton.click()
     await this.page.waitForURL(`**${routes.loanEdit(sqaSchoolId, '*')}`)
-  }
-
-  private async readCopiedText(): Promise<string> {
-    return this.page.evaluate<string>(`window.${COPIED_TEXT_KEY} ?? ''`)
   }
 }

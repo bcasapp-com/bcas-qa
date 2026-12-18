@@ -12,6 +12,7 @@ import {
 } from '../data/loan-form-data'
 import { buildProfileFor } from '../data/student-profile-data'
 import { studentSignupPassword } from '../data/test-users'
+import { buildStudentSignupLink } from '../utils/student-link'
 import { generateRandomEmail, generateSpanishPhone } from '../utils/test-data'
 
 import type { OptionalStudentData } from '../data/loan-form-data'
@@ -54,24 +55,17 @@ export const test = mergeTests(apiTest, pageTest).extend<FlowFixtures>({
 
     await use({ loanId, amount, installments, student })
   },
-  // A loan with the basic data only, whose shared link the student signs up from. The loan is
-  // created through the API, as its creation form is covered by the new loan spec
-  signedUpStudent: async (
-    { schoolLoansApi, agentLoanDetailPage, signupPage, loanRequestPage },
-    use
-  ) => {
+  // A loan with the basic data only, whose student link the student signs up from. The loan is
+  // created through the API, as its creation form is covered by the new loan spec, and the link
+  // is built the way the backend does, as nothing shows it to the school any more
+  signedUpStudent: async ({ schoolLoansApi, signupPage, loanRequestPage }, use) => {
     const loanData = buildGeneralLoanData()
 
     const loanId = await base.step('setup: create a loan with the basic data', () =>
       schoolLoansApi.createBasicInstallmentLoan(loanData)
     )
 
-    const studentLink = await base.step('setup: the agent copies the student link', async () => {
-      await agentLoanDetailPage.captureClipboardWrites()
-      await agentLoanDetailPage.open(loanId)
-
-      return agentLoanDetailPage.copyStudentLink()
-    })
+    const studentLink = buildStudentSignupLink(loanData.email)
 
     // The link must belong to the student of this loan, and lead to this loan after signing up
     await base.step('setup: the student signs up from the link', async () => {
